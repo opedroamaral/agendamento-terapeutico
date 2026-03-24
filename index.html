@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agendamento Terapêutico — Secretária Virtual para Terapeutas</title>
+  <meta name="description" content="Agente de IA que responde no WhatsApp, qualifica leads, envia PIX e agenda consultas — sem você precisar intervir. R$ 600/mês, sem fidelidade." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── RESET & BASE ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue-slate:  #2E5B8A;
+      --blue-dark:   #1C3A5C;
+      --blue-light:  #EBF1F8;
+      --amber:       #C9922A;
+      --amber-dark:  #A0731C;
+      --amber-light: #FDF4E5;
+      --cream:       #F8F5F0;
+      --cream-dark:  #EDE9E2;
+      --white:       #FFFFFF;
+      --ink:         #1A1A1A;
+      --ink-mid:     #5A5A5A;
+      --ink-faint:   #9A9A9A;
+      --border:      #D9D4CC;
+      --nav-h:       64px;
+      --radius-sm:   10px;
+      --radius-md:   14px;
+      --radius-lg:   18px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      font-weight: 400;
+      color: var(--ink);
+      background: var(--cream);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Playfair Display', serif;
+      line-height: 1.25;
+    }
+
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ─── BUTTONS ─── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Lato', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border-radius: var(--radius-sm);
+      padding: 12px 24px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+      border: none;
+      white-space: nowrap;
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: var(--white);
+    }
+    .btn-amber:hover { background: var(--amber-dark); }
+
+    .btn-ghost {
+      background: transparent;
+      color: rgba(255,255,255,0.85);
+      border: 1.5px solid rgba(255,255,255,0.4);
+    }
+    .btn-ghost:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.7);
+      color: #fff;
+    }
+
+    .btn-lg {
+      font-size: 1.05rem;
+      padding: 15px 32px;
+    }
+
+    /* ─── LABELS ─── */
+    .section-label {
+      display: inline-block;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 16px;
+    }
+
+    /* ─── NAV ─── */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-h);
+      z-index: 100;
+      background: rgba(248,245,240,0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: box-shadow 0.2s;
+    }
+
+    .nav.scrolled { box-shadow: 0 2px 16px rgba(0,0,0,0.07); }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: var(--nav-h);
+    }
+
+    .logo {
+      font-family: 'Lato', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--blue-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .logo-dot { color: var(--amber); }
+
+    /* ─── HERO ─── */
+    .hero {
+      background: var(--blue-dark);
+      padding: calc(var(--nav-h) + 80px) 0 96px;
+      text-align: center;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #F0C06A;
+      background: rgba(201,146,42,0.15);
+      border: 1px solid rgba(201,146,42,0.35);
+      border-radius: 100px;
+      padding: 6px 16px;
+      margin-bottom: 32px;
+    }
+
+    .hero-tag::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #F0C06A;
+      animation: blink 1.8s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 500;
+      color: var(--white);
+      max-width: 660px;
+      margin: 0 auto 20px;
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.15rem);
+      color: rgba(255,255,255,0.72);
+      max-width: 520px;
+      margin: 0 auto 40px;
+      font-weight: 300;
+    }
+
+    .hero-ctas {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hero-note {
+      margin-top: 24px;
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.45);
+      letter-spacing: 0.01em;
+    }
+
+    /* ─── SECTION SHARED ─── */
+    .section { padding: 96px 0; }
+    .section-white { background: var(--white); }
+    .section-cream { background: var(--cream); }
+    .section-dark { background: var(--blue-dark); }
+
+    .section-header {
+      max-width: 620px;
+      margin: 0 auto 56px;
+      text-align: center;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .section-header p {
+      font-size: 1.05rem;
+      color: var(--ink-mid);
+      font-weight: 300;
+    }
+
+    .section-dark .section-header h2 { color: var(--white); }
+    .section-dark .section-header p { color: rgba(255,255,255,0.65); }
+    .section-dark .section-label { color: #F0C06A; }
+
+    /* ─── PROBLEMA ─── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 48px;
+    }
+
+    .card {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 28px 24px;
+    }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 500;
+      margin-bottom: 10px;
+      color: var(--blue-slate);
+    }
+
+    .card p {
+      font-size: 0.93rem;
+      color: var(--ink-mid);
+      line-height: 1.6;
+    }
+
+    .blockquote {
+      border-left: 3px solid var(--blue-slate);
+      padding: 20px 28px;
+      background: var(--blue-light);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .blockquote p {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--blue-dark);
+      line-height: 1.55;
+    }
+
+    /* ─── COMO FUNCIONA ─── */
+    .steps {
+      max-width: 660px;
+      margin: 0 auto 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .step {
+      display: flex;
+      gap: 24px;
+      position: relative;
+    }
+
+    .step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 19px;
+      top: 44px;
+      bottom: -8px;
+      width: 2px;
+      background: var(--border);
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--blue-slate);
+      color: var(--white);
+      font-family: 'Lato', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-body {
+      padding: 8px 0 40px;
+    }
+
+    .step-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--blue-dark);
+      margin-bottom: 6px;
+    }
+
+    .step-desc {
+      font-size: 0.93rem;
+      color: var(--ink-mid);
+      line-height: 1.6;
+    }
+
+    .step-closing {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px 28px;
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
+    .step-closing p {
+      font-size: 0.95rem;
+      color: var(--ink-mid);
+      line-height: 1.65;
+    }
+
+    /* ─── COMPARATIVO ─── */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 500px;
+    }
+
+    thead th {
+      padding: 16px 24px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-align: left;
+    }
+
+    thead th:first-child {
+      background: transparent;
+      color: rgba(255,255,255,0.4);
+      width: 38%;
+    }
+
+    thead th.th-competitor {
+      background: rgba(255,255,255,0.07);
+      color: rgba(255,255,255,0.55);
+    }
+
+    thead th.th-product {
+      background: var(--amber);
+      color: var(--white);
+      border-radius: 0 var(--radius-sm) 0 0;
+    }
+
+    tbody tr {
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+
+    tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+    tbody td {
+      padding: 14px 24px;
+      font-size: 0.9rem;
+      vertical-align: middle;
+    }
+
+    tbody td:first-child {
+      color: rgba(255,255,255,0.7);
+      font-size: 0.88rem;
+    }
+
+    td.td-competitor {
+      color: rgba(255,255,255,0.45);
+    }
+
+    td.td-product {
+      background: rgba(201,146,42,0.12);
+      color: #F0C06A;
+      font-weight: 700;
+    }
+
+    .table-footnote {
+      text-align: center;
+      margin-top: 28px;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.45);
+    }
+
+    /* ─── DEMO ─── */
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .demo-text h3 {
+      font-size: 1.5rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+      color: var(--blue-dark);
+    }
+
+    .demo-text p {
+      font-size: 0.95rem;
+      color: var(--ink-mid);
+      margin-bottom: 20px;
+      line-height: 1.7;
+    }
+
+    .demo-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .demo-bullets li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 0.9rem;
+      color: var(--ink-mid);
+    }
+
+    .demo-bullets li::before {
+      content: '•';
+      color: var(--amber);
+      font-weight: 700;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+
+    /* ─── CHAT WIDGET ─── */
+    .chat-widget {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 500px;
+    }
+
+    .chat-header {
+      background: #2D6A4F;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .chat-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .chat-header-info { flex: 1; }
+
+    .chat-header-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fff;
+      font-family: 'Lato', sans-serif;
+    }
+
+    .chat-header-status {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.75);
+      font-family: 'Lato', sans-serif;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 14px;
+      background: #E5DDD5;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .msg {
+      max-width: 78%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.875rem;
+      line-height: 1.55;
+      word-break: break-word;
+      position: relative;
+    }
+
+    .msg-bot {
+      background: var(--white);
+      align-self: flex-start;
+      border-radius: 0 8px 8px 8px;
+      color: #111;
+    }
+
+    .msg-user {
+      background: #DCF8C6;
+      align-self: flex-end;
+      border-radius: 8px 0 8px 8px;
+      color: #111;
+    }
+
+    .msg-time {
+      font-size: 0.65rem;
+      color: rgba(0,0,0,0.35);
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    .typing-indicator {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 9px 14px;
+      background: var(--white);
+      border-radius: 0 8px 8px 8px;
+      width: 56px;
+      align-self: flex-start;
+    }
+
+    .typing-indicator.visible { display: flex; }
+
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #999;
+      animation: typing 1.2s ease-in-out infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typing {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+      30% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    .chat-input-area {
+      flex-shrink: 0;
+      padding: 10px 12px;
+      background: #F0F0F0;
+      border-top: 1px solid #d0d0d0;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chat-input {
+      flex: 1;
+      border: none;
+      border-radius: 24px;
+      padding: 9px 16px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.875rem;
+      background: var(--white);
+      color: var(--ink);
+      outline: none;
+    }
+
+    .chat-send {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #2D6A4F;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .chat-send:hover { background: #235040; }
+    .chat-send svg { width: 18px; height: 18px; fill: white; }
+
+    .chat-restart {
+      display: block;
+      width: 100%;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--ink-faint);
+      margin-top: 10px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: 'Lato', sans-serif;
+      transition: color 0.2s;
+    }
+    .chat-restart:hover { color: var(--ink-mid); }
+
+    /* API key config */
+    .api-config {
+      background: var(--amber-light);
+      border: 1px solid rgba(201,146,42,0.25);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+      color: var(--ink-mid);
+    }
+
+    .api-config p { margin-bottom: 8px; }
+
+    .api-config-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .api-key-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.82rem;
+      background: var(--white);
+      color: var(--ink);
+      outline: none;
+    }
+
+    .api-key-btn {
+      background: var(--amber);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 7px 14px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .api-key-btn:hover { background: var(--amber-dark); }
+
+    .api-config.hidden { display: none; }
+
+    /* ─── CTA FINAL ─── */
+    .cta-final {
+      text-align: center;
+      padding: 96px 0;
+      background: var(--cream);
+    }
+
+    .cta-final h2 {
+      font-size: clamp(1.7rem, 3.5vw, 2.5rem);
+      font-weight: 500;
+      max-width: 560px;
+      margin: 0 auto 16px;
+    }
+
+    .cta-final .sub {
+      font-size: 1.05rem;
+      color: var(--ink-mid);
+      max-width: 440px;
+      margin: 0 auto 40px;
+      font-weight: 300;
+    }
+
+    .cta-note {
+      margin-top: 20px;
+      font-size: 0.8rem;
+      color: var(--ink-faint);
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--blue-dark);
+      padding: 28px 0;
+      text-align: center;
+    }
+
+    footer p {
+      font-size: 0.83rem;
+      color: rgba(255,255,255,0.4);
+      font-family: 'Lato', sans-serif;
+    }
+
+    footer a { color: rgba(255,255,255,0.6); }
+    footer a:hover { color: rgba(255,255,255,0.9); }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 780px) {
+      .section { padding: 72px 0; }
+
+      .cards-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .demo-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .demo-text { order: 1; }
+      .demo-widget-wrap { order: 2; }
+
+      .hero { padding: calc(var(--nav-h) + 56px) 0 72px; }
+    }
+
+    @media (max-width: 540px) {
+      .hero-ctas { flex-direction: column; width: 100%; }
+      .hero-ctas .btn { width: 100%; justify-content: center; }
+      .btn-lg { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ─── NAV ─── -->
+  <nav class="nav" id="nav">
+    <div class="container nav-inner">
+      <div class="logo">Agendamento<span class="logo-dot">.</span>Terapêutico</div>
+      <a href="https://wa.me/5511999999999" target="_blank" rel="noopener" class="btn btn-amber">
+        Falar no WhatsApp →
+      </a>
+    </div>
+  </nav>
+
+  <!-- ─── HERO ─── -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-tag">Atendimento automático 24h</div>
+      <h1>Enquanto você estava em sessão,<br>dois leads foram embora.</h1>
+      <p class="hero-sub">
+        O Agendamento Terapêutico responde, qualifica, cobra e agenda
+        pelo WhatsApp — sem você precisar ver o celular.
+      </p>
+      <div class="hero-ctas">
+        <a href="https://wa.me/5511999999999" target="_blank" rel="noopener" class="btn btn-amber btn-lg">
+          Quero conhecer →
+        </a>
+        <a href="#demo" class="btn btn-ghost btn-lg">
+          Ver o agente funcionando
+        </a>
+      </div>
+      <p class="hero-note">Sem fidelidade. R$ 600/mês. Cancele quando quiser.</p>
+    </div>
+  </section>
+
+  <!-- ─── SEÇÃO 2: O PROBLEMA ─── -->
+  <section class="section section-white" id="problema">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">O Problema</span>
+        <h2>O atendimento começa antes da consulta.<br>E está te custando pacientes.</h2>
+        <p>Você foi treinado para escutar — não para ser secretária. Mas a maioria dos terapeutas autônomos ainda faz tudo sozinho.</p>
+      </div>
+
+      <div class="cards-grid">
+        <div class="card">
+          <div class="card-title">Entre sessões</div>
+          <p>Você responde mensagens no intervalo de 10 minutos. Às vezes no banheiro, às vezes antes de dormir.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">40 minutos, e foi</div>
+          <p>Um lead esperou 40 minutos, não teve resposta e agendou com outro profissional. Você nem ficou sabendo.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Tudo na mão</div>
+          <p>Cobrança, link de PIX, confirmação de consulta, remarcação. Tudo você. Todo dia.</p>
+        </div>
+      </div>
+
+      <div class="blockquote">
+        <p>"Não é questão de desorganização. É que nenhum profissional consegue estar disponível 24 horas — e o paciente não espera."</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SEÇÃO 3: COMO FUNCIONA ─── -->
+  <section class="section section-cream" id="como-funciona">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">Como Funciona</span>
+        <h2>O que acontece quando alguém te manda mensagem agora</h2>
+        <p>Do primeiro "oi" até o pagamento confirmado, sem você tocar no celular.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Paciente manda mensagem no WhatsApp</div>
+            <p class="step-desc">Pode ser às 23h de uma sexta. Pode ser durante a sua sessão mais pesada da semana. Não importa.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Agente responde em segundos</div>
+            <p class="step-desc">Com seu nome, sua abordagem, seus horários. A pessoa se sente atendida desde o primeiro contato.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Qualifica o lead</div>
+            <p class="step-desc">Coleta nome, o que está buscando e disponibilidade. Filtra quem realmente quer consultar.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Envia PIX e confirma pagamento</div>
+            <p class="step-desc">Manda sua chave PIX, aguarda confirmação e registra o pagamento. Sem você intermediar.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-body" style="padding-bottom: 0;">
+            <div class="step-title">Agenda e confirma</div>
+            <p class="step-desc">Data, horário, link de acesso se for online. Tudo confirmado por mensagem, tudo registrado.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-closing" style="margin-top: 40px;">
+        <p>💡 <strong>Você só é avisado quando o paciente já está agendado e pago.</strong><br>
+        Nada de acompanhar conversa, cobrar, confirmar. Só aparecer na hora marcada.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SEÇÃO 4: COMPARATIVO ─── -->
+  <section class="section section-dark" id="comparativo">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">Por que R$ 600 é barato</span>
+        <h2>Menos do que um estagiário.<br>Mais do que ele poderia fazer.</h2>
+        <p>Antes de achar caro, compare com a alternativa mais comum para quem tenta resolver esse problema sozinho.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th class="th-competitor">Jovem Aprendiz</th>
+              <th class="th-product">Agendamento Terapêutico</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Custo mensal</td>
+              <td class="td-competitor">R$ 700–900 + encargos</td>
+              <td class="td-product">R$ 600</td>
+            </tr>
+            <tr>
+              <td>Disponibilidade</td>
+              <td class="td-competitor">Horário comercial</td>
+              <td class="td-product">24h / 7 dias</td>
+            </tr>
+            <tr>
+              <td>Tempo de resposta</td>
+              <td class="td-competitor">Minutos (às vezes horas)</td>
+              <td class="td-product">Segundos</td>
+            </tr>
+            <tr>
+              <td>Falta ao trabalho</td>
+              <td class="td-competitor">Sim</td>
+              <td class="td-product">Nunca</td>
+            </tr>
+            <tr>
+              <td>13º salário</td>
+              <td class="td-competitor">Sim</td>
+              <td class="td-product">Não</td>
+            </tr>
+            <tr>
+              <td>Férias</td>
+              <td class="td-competitor">Sim</td>
+              <td class="td-product">Não</td>
+            </tr>
+            <tr>
+              <td>Treinamento</td>
+              <td class="td-competitor">Semanas</td>
+              <td class="td-product">Pronto em 48h</td>
+            </tr>
+            <tr>
+              <td>Contrato longo</td>
+              <td class="td-competitor">Sim</td>
+              <td class="td-product">Não — cancele quando quiser</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-footnote">"Pelo custo de um funcionário meio período, você tem atendimento que nunca para."</p>
+    </div>
+  </section>
+
+  <!-- ─── SEÇÃO 5: DEMO ─── -->
+  <section class="section section-white" id="demo">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">Teste Agora</span>
+        <h2>Escreva como se fosse um paciente buscando consulta</h2>
+        <p>Veja como seu atendimento funcionaria a partir de agora. Essa é uma conversa real com o agente.</p>
+      </div>
+
+      <div class="demo-grid">
+        <div class="demo-text">
+          <h3>O agente funcionando de verdade</h3>
+          <p>O que você está vendo não é um roteiro gravado. Para o teste, o agente está configurado como secretária da Dra. Ana Souza, psicóloga cognitivo-comportamental com atendimento online e presencial em São Paulo.</p>
+          <ul class="demo-bullets">
+            <li>Responde com o nome e a abordagem da profissional</li>
+            <li>Pergunta o que a pessoa está buscando</li>
+            <li>Verifica disponibilidade e faz o agendamento</li>
+            <li>Informa o valor e envia os dados de pagamento</li>
+          </ul>
+          <p style="margin-top: 20px;">Para o seu consultório, o agente é configurado com seus dados, seus horários e seu jeito de atender.</p>
+        </div>
+
+        <div class="demo-widget-wrap">
+          <!-- API key config -->
+          <div class="api-config" id="apiConfig">
+            <p>Para ativar o demo, informe sua <strong>API key da Anthropic</strong>:</p>
+            <div class="api-config-row">
+              <input type="password" class="api-key-input" id="apiKeyInput" placeholder="sk-ant-..." />
+              <button class="api-key-btn" onclick="setApiKey()">Ativar</button>
+            </div>
+          </div>
+
+          <!-- Chat widget -->
+          <div class="chat-widget">
+            <div class="chat-header">
+              <div class="chat-avatar">🌿</div>
+              <div class="chat-header-info">
+                <div class="chat-header-name">Consultório Dra. Ana Souza</div>
+                <div class="chat-header-status">online</div>
+              </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+              <div class="msg msg-bot">
+                Olá! 😊 Bem-vindo ao consultório da Dra. Ana Souza, psicóloga cognitivo-comportamental.<br><br>
+                Como posso te ajudar hoje?
+                <div class="msg-time" id="initTime"></div>
+              </div>
+              <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+              </div>
+            </div>
+
+            <div class="chat-input-area">
+              <input
+                type="text"
+                class="chat-input"
+                id="chatInput"
+                placeholder="Digite sua mensagem..."
+                onkeydown="handleKey(event)"
+              />
+              <button class="chat-send" onclick="sendMessage()" title="Enviar">
+                <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+              </button>
+            </div>
+          </div>
+          <button class="chat-restart" onclick="restartChat()">↺ Recomeçar conversa</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SEÇÃO 6: CTA FINAL ─── -->
+  <section class="cta-final" id="cta">
+    <div class="container">
+      <span class="section-label">Próximo passo</span>
+      <h2>Você pode continuar respondendo mensagens entre sessões.</h2>
+      <p class="sub">Ou pode ter alguém fazendo isso enquanto você trabalha.<br>Estamos aceitando novos clientes esse mês.</p>
+      <a href="https://wa.me/5511999999999" target="_blank" rel="noopener" class="btn btn-amber btn-lg">
+        Falar no WhatsApp →
+      </a>
+      <p class="cta-note">Sem contrato de fidelidade · Sem taxa de setup · Cancele quando quiser</p>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─── -->
+  <footer>
+    <div class="container">
+      <p>© 2025 Agendamento Terapêutico · <a href="https://wa.me/5511999999999">Contato</a></p>
+    </div>
+  </footer>
+
+  <script>
+    /* ─── NAV SCROLL ─── */
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 10);
+    }, { passive: true });
+
+    /* ─── CHAT STATE ─── */
+    const SYSTEM_PROMPT = `Você é a assistente virtual do consultório da Dra. Ana Souza, psicóloga cognitivo-comportamental (CRP 06/12345).
+
+Seu objetivo é atender leads que chegam pelo WhatsApp, qualificá-los e agendar consultas. Siga este fluxo natural:
+
+1. Recepcione com calor — já foi feito na primeira mensagem
+2. Entenda o que a pessoa está buscando (motivo do contato, se é primeira vez)
+3. Informe sobre a Dra. Ana: atende adultos, abordagem TCC, consultas online e presencial em São Paulo (Pinheiros), valor R$ 200/sessão (online) e R$ 250/sessão (presencial), duração 50 minutos
+4. Verifique disponibilidade: ofereça slots como "terças e quintas, manhã ou tarde" ou "sábados de manhã"
+5. Confirme o agendamento e informe o pagamento via PIX (chave: dra.ana@consultorio.com.br) antes da consulta
+6. Após o paciente confirmar a data, diga que vai aguardar o comprovante do PIX e que a confirmação final virá por mensagem
+
+Regras de tom:
+- Seja calorosa, humana e acolhedora
+- Mensagens curtas (2–4 linhas no máximo por resposta)
+- Não use jargões clínicos com o paciente
+- Se a pessoa estiver em crise ou emergência, indique o CVV (188)
+- Responda sempre em português brasileiro informal mas respeitoso
+- Nunca mencione que é uma IA a menos que perguntado diretamente`;
+
+    let chatHistory = [];
+    let apiKey = '';
+
+    /* Init timestamp */
+    document.getElementById('initTime').textContent = getTime();
+
+    function getTime() {
+      return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function setApiKey() {
+      const input = document.getElementById('apiKeyInput');
+      const key = input.value.trim();
+      if (!key.startsWith('sk-ant-')) {
+        alert('API key inválida. Deve começar com sk-ant-');
+        return;
+      }
+      apiKey = key;
+      document.getElementById('apiConfig').classList.add('hidden');
+    }
+
+    function handleKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    function appendMsg(text, role) {
+      const messages = document.getElementById('chatMessages');
+      const typing = document.getElementById('typingIndicator');
+
+      const div = document.createElement('div');
+      div.className = `msg msg-${role === 'assistant' ? 'bot' : 'user'}`;
+
+      const formatted = text.replace(/\n/g, '<br>');
+      div.innerHTML = `${formatted}<div class="msg-time">${getTime()}</div>`;
+
+      messages.insertBefore(div, typing);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function setTyping(show) {
+      const t = document.getElementById('typingIndicator');
+      t.classList.toggle('visible', show);
+      if (show) {
+        document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+      }
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (!apiKey) {
+        alert('Configure sua API key primeiro para ativar o demo.');
+        return;
+      }
+
+      input.value = '';
+      input.disabled = true;
+
+      appendMsg(text, 'user');
+      chatHistory.push({ role: 'user', content: text });
+      setTyping(true);
+
+      try {
+        const response = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': apiKey,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-request-allowed': 'true',
+          },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-6',
+            max_tokens: 1000,
+            system: SYSTEM_PROMPT,
+            messages: chatHistory,
+          }),
+        });
+
+        if (!response.ok) {
+          const err = await response.json().catch(() => ({}));
+          throw new Error(err.error?.message || `HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        const reply = data.content?.[0]?.text || '...';
+
+        chatHistory.push({ role: 'assistant', content: reply });
+        setTyping(false);
+        appendMsg(reply, 'assistant');
+      } catch (err) {
+        setTyping(false);
+        appendMsg(`Erro ao conectar com o agente: ${err.message}`, 'assistant');
+        chatHistory.pop(); // remove user message from history on error
+      }
+
+      input.disabled = false;
+      input.focus();
+    }
+
+    function restartChat() {
+      chatHistory = [];
+      const messages = document.getElementById('chatMessages');
+      messages.innerHTML = `
+        <div class="msg msg-bot">
+          Olá! 😊 Bem-vindo ao consultório da Dra. Ana Souza, psicóloga cognitivo-comportamental.<br><br>
+          Como posso te ajudar hoje?
+          <div class="msg-time">${getTime()}</div>
+        </div>
+        <div class="typing-indicator" id="typingIndicator">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+      `;
+    }
+  </script>
+
+</body>
+</html>
