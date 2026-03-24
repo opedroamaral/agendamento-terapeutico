@@ -367,11 +367,35 @@
     }
 
     /* ─── COMPARATIVO ─── */
+    .table-outer {
+      position: relative;
+    }
+
+    .table-outer::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 48px;
+      background: linear-gradient(to right, transparent, var(--blue-dark));
+      pointer-events: none;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .table-outer.can-scroll::after { opacity: 1; }
+
     .table-wrap {
       overflow-x: auto;
       border-radius: var(--radius-md);
       border: 1px solid rgba(255,255,255,0.12);
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
     }
+
+    .table-wrap::-webkit-scrollbar { display: none; }
 
     table {
       width: 100%;
@@ -763,59 +787,6 @@
       .table-scroll-hint { display: flex; }
     }
 
-    @media (max-width: 600px) {
-      /* Tabela vira cards empilhados */
-      .table-wrap { overflow-x: visible; border: none; border-radius: 0; }
-
-      table, thead, tbody, tr, th, td { display: block; width: 100%; }
-
-      thead tr { display: none; }
-
-      tbody tr {
-        background: rgba(255,255,255,0.05);
-        border: 1px solid rgba(255,255,255,0.1);
-        border-radius: var(--radius-md);
-        margin-bottom: 12px;
-        padding: 4px 0;
-      }
-
-      tbody td {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 10px 16px;
-        font-size: 0.88rem;
-        border-top: 1px solid rgba(255,255,255,0.06);
-      }
-
-      tbody td:first-child {
-        font-weight: 700;
-        font-size: 0.78rem;
-        text-transform: uppercase;
-        letter-spacing: 0.07em;
-        color: rgba(255,255,255,0.5);
-        border-top: none;
-        padding-bottom: 6px;
-        justify-content: flex-start;
-      }
-
-      tbody td::before {
-        content: attr(data-col);
-        font-size: 0.72rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: rgba(255,255,255,0.35);
-        margin-right: 8px;
-        white-space: nowrap;
-      }
-
-      tbody td:first-child::before { display: none; }
-
-      td.td-product {
-        background: rgba(201,146,42,0.15);
-      }
-    }
 
     @media (max-width: 540px) {
       .hero-ctas { flex-direction: column; width: 100%; }
@@ -959,9 +930,10 @@
 
       <div class="table-scroll-hint">
         <svg viewBox="0 0 24 24"><path d="M8 5l8 7-8 7"/></svg>
-        Deslize para comparar
+        Deslize para ver a comparação
       </div>
-      <div class="table-wrap">
+      <div class="table-outer" id="tableOuter">
+      <div class="table-wrap" id="tableWrap">
         <table>
           <thead>
             <tr>
@@ -973,47 +945,48 @@
           <tbody>
             <tr>
               <td>Custo mensal</td>
-              <td class="td-competitor" data-col="Jovem Aprendiz">R$ 700–900 + encargos</td>
-              <td class="td-product" data-col="Agend. Terapêutico">R$ 600</td>
+              <td class="td-competitor">R$ 700–900 + encargos</td>
+              <td class="td-product">R$ 600</td>
             </tr>
             <tr>
               <td>Disponibilidade</td>
-              <td class="td-competitor" data-col="Jovem Aprendiz">Horário comercial</td>
-              <td class="td-product" data-col="Agend. Terapêutico">24h / 7 dias</td>
+              <td class="td-competitor">Horário comercial</td>
+              <td class="td-product">24h / 7 dias</td>
             </tr>
             <tr>
               <td>Tempo de resposta</td>
-              <td class="td-competitor" data-col="Jovem Aprendiz">Minutos (às vezes horas)</td>
-              <td class="td-product" data-col="Agend. Terapêutico">Segundos</td>
+              <td class="td-competitor">Minutos (às vezes horas)</td>
+              <td class="td-product">Segundos</td>
             </tr>
             <tr>
               <td>Falta ao trabalho</td>
-              <td class="td-competitor" data-col="Jovem Aprendiz">Sim</td>
-              <td class="td-product" data-col="Agend. Terapêutico">Nunca</td>
+              <td class="td-competitor">Sim</td>
+              <td class="td-product">Nunca</td>
             </tr>
             <tr>
               <td>13º salário</td>
-              <td class="td-competitor" data-col="Jovem Aprendiz">Sim</td>
-              <td class="td-product" data-col="Agend. Terapêutico">Não</td>
+              <td class="td-competitor">Sim</td>
+              <td class="td-product">Não</td>
             </tr>
             <tr>
               <td>Férias</td>
-              <td class="td-competitor" data-col="Jovem Aprendiz">Sim</td>
-              <td class="td-product" data-col="Agend. Terapêutico">Não</td>
+              <td class="td-competitor">Sim</td>
+              <td class="td-product">Não</td>
             </tr>
             <tr>
               <td>Treinamento</td>
-              <td class="td-competitor" data-col="Jovem Aprendiz">Semanas</td>
-              <td class="td-product" data-col="Agend. Terapêutico">Pronto em 48h</td>
+              <td class="td-competitor">Semanas</td>
+              <td class="td-product">Pronto em 48h</td>
             </tr>
             <tr>
               <td>Contrato longo</td>
-              <td class="td-competitor" data-col="Jovem Aprendiz">Sim</td>
-              <td class="td-product" data-col="Agend. Terapêutico">Não — cancele quando quiser</td>
+              <td class="td-competitor">Sim</td>
+              <td class="td-product">Não — cancele quando quiser</td>
             </tr>
           </tbody>
         </table>
       </div>
+      </div></div>
       <p class="table-footnote">"Pelo custo de um funcionário meio período, você tem atendimento que nunca para."</p>
     </div>
   </section>
@@ -1103,6 +1076,25 @@
   </footer>
 
   <script>
+    /* ─── TABLE SCROLL DETECTION ─── */
+    function initTableScroll() {
+      const wrap = document.getElementById('tableWrap');
+      const outer = document.getElementById('tableOuter');
+      if (!wrap || !outer) return;
+
+      function check() {
+        const canScroll = wrap.scrollWidth > wrap.clientWidth;
+        const atEnd = wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 4;
+        outer.classList.toggle('can-scroll', canScroll && !atEnd);
+      }
+
+      check();
+      wrap.addEventListener('scroll', check, { passive: true });
+      window.addEventListener('resize', check, { passive: true });
+    }
+
+    initTableScroll();
+
     /* ─── NAV SCROLL ─── */
     const nav = document.getElementById('nav');
     window.addEventListener('scroll', () => {
